@@ -1,0 +1,22 @@
+name: cc-pvlamin-lab-pvlamin-13
+services:
+  pvlamin:
+    build: ./backend
+    container_name: cc-pvlamin-lab-pvlamin-13
+    ports: ["14512:14500"]
+    volumes:
+      - pvlamin_sqlite:/data
+      - ./frontend:/app/frontend:ro
+    environment:
+      PVLAMIN_DATA: /data
+      PVLAMIN_PORT: "14500"
+      PYTHONPATH: /app/backend
+      LAB_FRONTEND: /app/frontend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:14500/login', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+volumes:
+  pvlamin_sqlite:

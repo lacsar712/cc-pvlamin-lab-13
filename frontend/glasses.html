@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>光伏层压台 · 玻璃到料</title>
+  <link rel="stylesheet" href="/static/css/pvlamin.css" />
+</head>
+<body>
+  <div class="page-main main-pad">
+
+    <header>
+      <h1>玻璃到料</h1>
+      <p class="muted">玻璃到料 → 串焊排版 → 层压批 → 抽真空段 → 固化温区 → EL 检测 → 边框封装 → 出厂层压签</p>
+      <p id="session-banner" class="muted">加载会话…</p>
+    </header>
+    <div id="flash-bar" class="flash hidden"></div>
+    <section class="card">
+      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div id="data-table"></div>
+    </section>
+    <section class="card">
+      <h2>本工序写入</h2>
+      <form id="action-form" class="grid-form" data-write-only>
+        <label>glass_lot<input name="glass_lot" type="text" required /></label>
+        <label>vendor<input name="vendor" type="text" required /></label>
+        <label>thick_mm<input name="thick_mm" type="number" required /></label>
+        <label>status<input name="status" type="text" required /></label>
+        <label>note<input name="note" type="text" /></label>
+        <button type="submit" data-write-only>提交写入</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>工序汇总</h2>
+      <pre id="summary-box" class="mono"></pre>
+    </section>
+    <section class="card">
+      <h2>联读</h2>
+      <div class="row">
+        <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
+        <button type="button" id="btn-cross">联读</button>
+      </div>
+      <pre id="cross-out" class="mono"></pre>
+      <div id="readiness-box" class="muted" style="margin-top:10px"></div>
+    </section>
+    <section class="card">
+      <h2>阻断队列（只读）</h2>
+      <div id="triage-hint" class="muted">加载中…</div>
+    </section>
+  </div>
+  <nav class="nav-bottom"><span class="brand">光伏层压台</span><a href="/glasses.html" class="active">玻璃到料</a><a href="/strings.html">串焊排版</a><a href="/batches.html">层压批</a><a href="/vacuums.html">抽真空段</a><a href="/cures.html">固化温区</a><a href="/els.html">EL检测</a><a href="/frames.html">边框封装</a><a href="/certs.html">出厂层压签</a><button type="button" id="btn-logout">退出登录</button></nav>
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/pages/glasses.js"></script>
+</body>
+</html>
