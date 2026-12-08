@@ -18,7 +18,7 @@ def rule_glasses_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'glass_inbound',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"玻璃到料当前态={status}；主链={CHAIN}",
     }
 
 def rule_glasses_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -42,7 +42,7 @@ def rule_strings_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'string_layout',
         "status": status,
         "default_status": '试排',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"串焊排版当前态={status}；主链={CHAIN}",
     }
 
 def rule_strings_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -66,7 +66,7 @@ def rule_batches_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'lamin_batch',
         "status": status,
         "default_status": '试压',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"层压批当前态={status}；主链={CHAIN}",
     }
 
 def rule_batches_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -90,7 +90,7 @@ def rule_vacuums_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'vacuum_segment',
         "status": status,
         "default_status": '待开',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"抽真空段当前态={status}；主链={CHAIN}",
     }
 
 def rule_vacuums_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -114,7 +114,7 @@ def rule_cures_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'cure_zone',
         "status": status,
         "default_status": '升温中',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"固化温区当前态={status}；主链={CHAIN}",
     }
 
 def rule_cures_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -138,7 +138,7 @@ def rule_els_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'el_inspect',
         "status": status,
         "default_status": '待测',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"EL检测当前态={status}；主链={CHAIN}",
     }
 
 def rule_els_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -162,7 +162,7 @@ def rule_frames_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'frame_pack',
         "status": status,
         "default_status": '未封',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"边框封装当前态={status}；主链={CHAIN}",
     }
 
 def rule_frames_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -186,7 +186,7 @@ def rule_certs_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'lamin_cert',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"出厂层压签当前态={status}；主链={CHAIN}",
     }
 
 def rule_certs_blockers(row: dict[str, Any] | None = None) -> list[str]:

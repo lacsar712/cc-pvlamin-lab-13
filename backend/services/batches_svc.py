@@ -61,6 +61,17 @@ def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
     old = get_item(item_id)
     if not old:
         raise ValueError("记录不存在")
+    # pv13：主边唯一写咽喉。离厂封存批主边冻结，任何改档（尤其改试压教练）
+    # 一律同事务拒写、主档零改，仅留零改档血缘边——防「教练扫码闸仍放行」。
+    from services.seal_svc import is_batch_sealed, CoachSealError, get_departure_by_batch, append_rejected_main_edge
+    batch_no = str(old.get("batch_no"))
+    if is_batch_sealed(batch_no):
+        with connect() as conn:
+            dep = get_departure_by_batch(conn, batch_no)
+        append_rejected_main_edge(dep["pallet_no"], int(item_id), dep["seal_stamp"], status, actor)
+        raise CoachSealError(
+            f"托盘 {dep['pallet_no']} 已离场封存，层压批主边冻结，禁止改为{status}（主边写口同事务拒写·零改档）"
+        )
     with connect() as conn:
         conn.execute(
             "UPDATE lamin_batch SET status=?, updated_at=? WHERE id=?",

@@ -28,6 +28,12 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
         raise ValueError("vac_no不能为空")
     if data.get("batch_no") in (None, ""):
         raise ValueError("batch_no不能为空")
+    # pv13：离厂封存批的真空台段冻结，禁止再写（教练档不得制造泵段假绿）
+    from services.seal_svc import is_batch_sealed, CoachSealError
+    if is_batch_sealed(str(data.get("batch_no"))):
+        raise CoachSealError(
+            f"批 {data.get('batch_no')} 已离场封存，真空台段保持离厂快照，禁止新增真空段"
+        )
     if data.get("mbar") in (None, ""):
         raise ValueError("mbar不能为空")
     if data.get("status") in (None, ""):
@@ -61,6 +67,12 @@ def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
     old = get_item(item_id)
     if not old:
         raise ValueError("记录不存在")
+    # pv13：离厂封存批的真空段复审灯判红，禁止改真空段（防教练档假绿）
+    from services.seal_svc import is_batch_sealed, CoachSealError
+    if is_batch_sealed(str(old.get("batch_no"))):
+        raise CoachSealError(
+            f"批 {old.get('batch_no')} 已离场封存，真空台段保持离厂快照，泵段复审判红，禁止改真空段"
+        )
     with connect() as conn:
         conn.execute(
             "UPDATE vacuum_segment SET status=?, updated_at=? WHERE id=?",

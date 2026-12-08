@@ -47,6 +47,27 @@
       <h2>阻断队列（只读）</h2>
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
+    <section class="card" id="pv13-gate">
+      <div class="card-head"><h2>离厂封存 · 教练门闩（PALLET-GONE-9）</h2><button type="button" id="gate-refresh">刷新门闩</button></div>
+      <div class="grid-form">
+        <label>托盘号<input id="gate-pallet" placeholder="PALLET-GONE-9" /></label>
+        <label>层压批号<input id="gate-batch" placeholder="BAT-PG9" /></label>
+        <label>教练目标态<input id="gate-status" value="试压" /></label>
+        <label>封存缘由/意图<input id="gate-reason" placeholder="托盘已离场，封存离厂快照" /></label>
+      </div>
+      <div class="row" style="margin:10px 0;gap:8px;display:flex;flex-wrap:wrap">
+        <button type="button" data-gate-action="depart" data-write-only>离厂封存（三件套同戳）</button>
+        <button type="button" data-gate-action="shadow" data-write-only>旁路教练影子（主档零改）</button>
+        <button type="button" data-gate-action="release">闸口放行判定</button>
+        <button type="button" data-gate-action="pump">泵段复审灯</button>
+      </div>
+      <p class="muted">封存席（离厂戳不揭）：</p>
+      <table><thead><tr><th>托盘</th><th>层压批</th><th>状态</th><th>封存戳</th></tr></thead>
+      <tbody id="gate-seals"></tbody></table>
+      <p class="muted" style="margin-top:10px">层压批席教练灯：</p><div id="gate-coach"></div>
+      <p class="muted" style="margin-top:10px">泵段复审灯（防教练档假绿）：</p><div id="gate-pump"></div>
+      <label style="margin-top:10px">联读引用键<input id="gate-ref" placeholder="批号/引用" /></label>
+    </section>
   </div>
   <nav class="nav-bottom"><span class="brand">光伏层压台</span><a href="/glasses.html">玻璃到料</a><a href="/strings.html">串焊排版</a><a href="/batches.html" class="active">层压批</a><a href="/vacuums.html">抽真空段</a><a href="/cures.html">固化温区</a><a href="/els.html">EL检测</a><a href="/frames.html">边框封装</a><a href="/certs.html">出厂层压签</a><button type="button" id="btn-logout">退出登录</button></nav>
   <script src="/static/js/common.js"></script>

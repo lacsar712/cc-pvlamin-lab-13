@@ -129,6 +129,62 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
 
+    # pv13：离厂封存与教练门闩
+    if method == "GET" and path == "/api/gate/seals":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        from services import seal_svc
+        return json_bytes({"items": seal_svc.list_seals()}) + (None, None, None)
+    if method == "GET" and path.startswith("/api/gate/release"):
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        batch_no = req.query.get("batch_no") or req.query.get("ref") or ""
+        return json_bytes(gate.release_decision(batch_no)) + (None, None, None)
+    if method == "GET" and path.startswith("/api/gate/pump-review"):
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        batch_no = req.query.get("batch_no") or req.query.get("ref") or ""
+        return json_bytes(gate.pump_review_lamp(batch_no)) + (None, None, None)
+    if method == "POST" and path == "/api/gate/coach-shadow":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        from services import coach_svc
+        try:
+            item = coach_svc.request_shadow(
+                str((body or {}).get("pallet_no") or ""),
+                str((body or {}).get("batch_no") or ""),
+                str((body or {}).get("status") or (body or {}).get("intended_status") or ""),
+                u["username"],
+                intent=str((body or {}).get("intent") or ""),
+            )
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+    if method == "POST" and path == "/api/gate/depart":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        from services import seal_svc
+        try:
+            item = seal_svc.depart_pallet(
+                str((body or {}).get("pallet_no") or ""),
+                str((body or {}).get("batch_no") or ""),
+                str((body or {}).get("reason") or ""),
+                u["username"],
+            )
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+
     from services import API_MAP
     for slug, modname in API_MAP.items():
         base = f"/api/{slug}"

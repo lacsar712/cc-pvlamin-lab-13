@@ -33,6 +33,13 @@ def _token_from(request) -> str | None:
         pass
     try:
         headers = request.headers
+        # 不同 WSGI 服务器对请求头键名大小写处理不同（waitress 为全大写 X-PVLAMIN-TOKEN），
+        # 统一做大小写不敏感匹配，避免 token 头取不到导致全部写口被判未登录。
+        if hasattr(headers, "items"):
+            want = TOKEN_HDR.lower()
+            for k, v in headers.items():
+                if str(k).lower() == want:
+                    return _norm_token(v)
         if hasattr(headers, "get"):
             return _norm_token(headers.get(TOKEN_HDR) or headers.get(TOKEN_HDR.lower()))
     except Exception:

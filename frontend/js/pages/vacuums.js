@@ -35,7 +35,7 @@
   function start() {
     bind();
     setTimeout(async () => {
-      try { await PV.boot(title); await refresh(); }
+      try { await PV.boot(title); await refresh(); await PV.gatePanel("pv13-gate"); }
       catch (e) { PV.flash(e, true); }
     }, 50);
   }

@@ -92,6 +92,64 @@ window.PV = {
     bar.classList.remove("hidden");
     bar.classList.toggle("err", !!err);
     bar.textContent = String(msg && msg.message ? msg.message : msg);
+  },
+  /* ---------------- pv13 离厂封存 / 教练门闩面板 ---------------- */
+  async gatePanel(rootId) {
+    const root = document.getElementById(rootId);
+    if (!root) return;
+    const q = (sel) => root.querySelector(sel);
+    const render = async () => {
+      const ref = (q("#gate-ref") || {}).value || "";
+      const [seals, snap] = await Promise.all([
+        this.get("/api/gate/seals").catch(() => ({ items: [] })),
+        this.get("/api/gate/snapshot?ref=" + encodeURIComponent(ref)).catch(() => ({})),
+      ]);
+      const items = seals.items || [];
+      q("#gate-seals").innerHTML = items.length
+        ? items.map(s => `<tr><td>${s.pallet_no}</td><td>${s.batch_no}</td><td><span class="chip warn">已封·教练灯灭</span></td><td class="muted">${s.seal_stamp}</td></tr>`).join("")
+        : '<tr><td colspan="4" class="muted">暂无离厂封存</td></tr>';
+      const lamps = (snap && snap.coach_lamps) || {};
+      const lit = Object.entries(lamps).filter(([, v]) => v).length;
+      q("#gate-coach").innerHTML = lit
+        ? Object.entries(lamps).filter(([, v]) => v).map(([b]) => `<span class="chip warn">${b} 教练灯亮</span>`).join("")
+        : '<span class="chip ok">无离厂批教练灯亮（离厂后教练灯不得亮）</span>';
+      q("#gate-pump").innerHTML = items.length
+        ? items.map(s => `<span class="chip warn">${s.batch_no} 泵段复审红·真空段冻结</span>`).join(" ")
+        : '<span class="chip ok">无离厂批，泵段复审无假绿</span>';
+    };
+    root.querySelectorAll("[data-gate-action]").forEach(btn => {
+      btn.onclick = async () => {
+        try {
+          if (btn.dataset.gateAction === "depart") {
+            await this.post("/api/gate/depart", {
+              pallet_no: q("#gate-pallet").value.trim(),
+              batch_no: q("#gate-batch").value.trim(),
+              reason: q("#gate-reason").value.trim() || "托盘离场封存",
+            });
+            this.flash("已离厂封存（三件套同戳，离厂戳不揭）", false);
+          } else if (btn.dataset.gateAction === "shadow") {
+            await this.post("/api/gate/coach-shadow", {
+              pallet_no: q("#gate-pallet").value.trim(),
+              batch_no: q("#gate-batch").value.trim(),
+              status: q("#gate-status").value.trim() || "试压",
+              intent: q("#gate-reason").value.trim(),
+            });
+            this.flash("教练意图已入旁路只读历史层，主档零改", false);
+          } else if (btn.dataset.gateAction === "release") {
+            const b = q("#gate-batch").value.trim();
+            const d = await this.get("/api/gate/release?batch_no=" + encodeURIComponent(b));
+            this.flash(d.releasable ? "闸口放行" : ("闸口拦截：" + (d.reason || "不可放行")), !d.releasable);
+          } else if (btn.dataset.gateAction === "pump") {
+            const b = q("#gate-batch").value.trim();
+            const d = await this.get("/api/gate/pump-review?batch_no=" + encodeURIComponent(b));
+            this.flash((d.green ? "泵段复审绿灯" : "泵段复审红灯") + (d.reason ? "：" + d.reason : ""), !d.green);
+          }
+          await render();
+        } catch (e) { this.flash(e, true); }
+      };
+    });
+    q("#gate-refresh").onclick = () => render().catch(e => this.flash(e, true));
+    await render();
   }
 };
 PV.wireChrome();

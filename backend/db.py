@@ -103,6 +103,59 @@ CREATE TABLE IF NOT EXISTS users(
   password TEXT NOT NULL,
   role TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS pallet_departure(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pallet_no TEXT NOT NULL UNIQUE,
+  batch_no TEXT NOT NULL,
+  seal_stamp TEXT NOT NULL,
+  reason TEXT,
+  actor TEXT,
+  created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS batch_handoff(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pallet_no TEXT NOT NULL,
+  batch_no TEXT NOT NULL,
+  batch_id INTEGER,
+  seal_stamp TEXT NOT NULL,
+  snapshot_status TEXT NOT NULL,
+  detail TEXT,
+  actor TEXT,
+  created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS pump_review(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pallet_no TEXT NOT NULL,
+  batch_no TEXT NOT NULL,
+  vac_no TEXT,
+  seal_stamp TEXT NOT NULL,
+  snapshot_status TEXT NOT NULL,
+  coach_pending INTEGER NOT NULL DEFAULT 0,
+  detail TEXT,
+  actor TEXT,
+  created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS coach_shadow(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pallet_no TEXT NOT NULL,
+  batch_no TEXT NOT NULL,
+  intended_status TEXT NOT NULL,
+  layer TEXT NOT NULL,
+  intent TEXT,
+  actor TEXT,
+  created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS seal_lineage(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pallet_no TEXT NOT NULL,
+  batch_id INTEGER,
+  seal_stamp TEXT,
+  lineage_edge TEXT NOT NULL,
+  mutation TEXT NOT NULL,
+  detail TEXT,
+  actor TEXT,
+  created_at TEXT
+);
 CREATE TABLE IF NOT EXISTS audit_log(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   table_name TEXT, row_id INTEGER, action TEXT, detail TEXT, actor TEXT, created_at TEXT
@@ -116,8 +169,17 @@ def now_iso() -> str:
 
 def connect() -> sqlite3.Connection:
     DATA.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30)
     conn.row_factory = sqlite3.Row
+    # WAL + NORMAL：并发读写不互斥、fsync 开销大幅下降；崩溃不致库损坏。
+    # 同步级别可由 PVLAMIN_SYNCHRONOUS 覆盖（测试可用 OFF 提速，默认 NORMAL）。
+    sync = (os.environ.get("PVLAMIN_SYNCHRONOUS") or "NORMAL").strip().upper()
+    try:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute(f"PRAGMA synchronous={sync}")
+        conn.execute("PRAGMA busy_timeout=30000")
+    except sqlite3.DatabaseError:
+        pass
     return conn
 
 
